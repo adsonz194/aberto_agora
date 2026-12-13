@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ SITE_NAME }} - Encontre o que está aberto agora{% endblock %}
+
+{% block meta_description %}Marketplace regional de Mata de São João e cidades próximas. Restaurantes, lanchonetes, pizzarias, mercados e mais.{% endblock %}
+
+{% block og_title %}{{ SITE_NAME }} - Encontre o que está aberto agora{% endblock %}
+
+{% block og_description %}Marketplace regional de Mata de São João e cidades próximas. Restaurantes, lanchonetes, pizzarias, mercados e mais.{% endblock %}
+
+{% block body_class %}bg-background-100{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-gradient-to-b from-primary-50 via-background-50 to-background-100 py-16 lg:py-24">
+    <div class="container-custom">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 text-primary-800 text-sm font-medium mb-6 animate-fade-in">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
+                </span>
+                Encontre o que está <span class="font-display font-bold">aberto agora</span> na sua região
+            </div>
+            
+            <h1 class="font-display font-bold text-4xl lg:text-5xl lg:leading-tight text-gray-900 mb-6 animate-slide-up">
+                O marketplace gastronômico de <span class="text-primary-600">Mata de São João</span> e região
+            </h1>
+            
+            <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto animate-slide-up" style="animation-delay: 100ms;">
+                Descubra restaurantes, lanchonetes, pizzarias, mercados, cafeterias e muito mais. 
+                Veja cardápios, preços, promoções e peça direto pelo WhatsApp.
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="animate-slide-up" style="animation-delay: 200ms;">
+                <form action="{% url 'public:establishment_list' %}" method="get" class="relative max-w-2xl mx-auto">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1 relative">
+                            <label for="search" class="sr-only">O que você procura?</label>
+                            <input 
+                                type="search" 
+                                name="q" 
+                                id="search"
+                                placeholder="O que você procura? (ex: hambúrguer, pizza, mercado...)"
+                                class="form-input pl-12 pr-4 py-4 text-lg"
+                                autocomplete="off"
+                                hx-get="{% url 'public:api_autocomplete' %}"
+                                hx-trigger="input changed delay:300ms, search"
+                                hx-target="#search-suggestions"
+                                hx-indicator="#search-loading"
+                            >
+                            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <div id="search-loading" class="htmx-indicator absolute right-4 top-1/2 -translate-y-1/2">
+                                <svg class="animate-spin w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary btn-lg px-8 py-4 whitespace-nowrap">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            Buscar
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Autocomplete Suggestions -->
+                <div id="search-suggestions" class="absolute z-50 w-full mt-2 hidden" x-data="{ open: false }" @click.outside="open = false">
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden" x-show="open" x-transition>
+                        <template x-for="suggestion in suggestions" :key="suggestion.id">
+                            <a :href="suggestion.url" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+                                <span class="text-gray-900" x-text="suggestion.text"></span>
+                                <span class="text-xs text-gray-400 ml-auto" x-text="suggestion.type"></span>
+                            </a>
+                        </template>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Filters -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-2 animate-slide-up" style="animation-delay: 300ms;">
+                <span class="text-sm text-gray-500">Buscas rápidas:</span>
+                <a href="{% url 'public:establishment_list' %}?categoria=hamburguerias" class="filter-chip">Hamburguerias</a>
+                <a href="{% url 'public:establishment_list' %}?categoria=pizzarias" class="filter-chip">Pizzarias</a>
+                <a href="{% url 'public:establishment_list' %}?categoria=restaurantes" class="filter-chip">Restaurantes</a>
+                <a href="{% url 'public:establishment_list' %}?aberto=1" class="filter-chip">Abertos agora</a>
+                <a href="{% url 'public:promotions_list' %}" class="filter-chip">Promoções</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Decorative Elements -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-1/4 left-10 w-72 h-72 bg-primary-100/50 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-10 w-96 h-96 bg-secondary-100/50 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="bg-white border-y border-gray-200 py-8">
+    <div class="container-custom">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 text-center">
+            <div>
+                <div class="font-display font-bold text-3xl lg:text-4xl text-primary-600">{{ open_now|length|default:"0" }}+</div>
+                <div class="text-sm text-gray-500 mt-1">Abertos agora</div>
+            </div>
+            <div>
+                <div class="font-display font-bold text-3xl lg:text-4xl text-primary-600">{{ featured|length|default:"0" }}+</div>
+                <div class="text-sm text-gray-500 mt-1">Em destaque</div>
+            </div>
+            <div>
+                <div class="font-display font-bold text-3xl lg:text-4xl text-primary-600">{{ cities|length|default:"0" }}</div>
+                <div class="text-sm text-gray-500 mt-1">Cidades atendidas</div>
+            </div>
+            <div>
+                <div class="font-display font-bold text-3xl lg:text-4xl text-primary-600">{{ establishment_categories|length|default:"0" }}+</div>
+                <div class="text-sm text-gray-500 mt-1">Categorias</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Open Now Section -->
+{% if open_now %}
+<section class="section-py">
+    <div class="container-custom">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="font-display font-bold text-2xl lg:text-3xl text-gray-900">Abertos agora 🕐</h2>
+                <p class="text-gray-500 mt-1">Estabelecimentos funcionando neste momento</p>
+            </div>
+            <a href="{% url 'public:establishment_list' %}?aberto=1" class="btn btn-ghost btn-sm">
+                Ver todos <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" hx-ext="response-targets">
+            {% for establishment in open_now|slice:":8" %}
+            {% include "store/partials/establishment_card.html" with establishment=establishment %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Section -->
+{% if featured %}
+<section class="section-py bg-background-50">
+    <div class="container-custom">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="font-display font-bold text-2xl lg:text-3xl text-gray-900">Em destaque ⭐</h2>
+                <p class="text-gray-500 mt-1">Estabelecimentos selecionados pela qualidade</p>
+            </div>
+            <a href="{% url 'public:establishment_list' %}?destaque=1" class="btn btn-ghost btn-sm">Ver todos</a>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for establishment in featured|slice:":8" %}
+            {% include "store/partials/establishment_card.html" with establishment=establishment %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Sponsored Section -->
+{% if sponsored %}
+<section class="section-py">
+    <div class="container-custom">
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-2">
+                <h2 class="font-display font-bold text-2xl lg:text-3xl text-gray-900">Patrocinados</h2>
+                <span class="badge badge-warning">Publicidade</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for establishment in sponsored|slice:":8" %}
+            {% include "store/partials/establishment_card.html" with establishment=establishment %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif -->
+
+<!-- Promotions Section -->
+{% if promotions %}
+<section class="section-py bg-background-50">
+    <div class="container-custom">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="font-display font-bold text-2xl lg:text-3xl text-gray-900">Promoções 🔥</h2>
+                <p class="text-gray-500 mt-1">Ofertas especiais por tempo limitado</p>
+            </div>
+            <a href="{% url 'public:promotions_list' %}" class="btn btn-ghost btn-sm">Ver todas</a>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for promotion in promotions|slice:":6" %}
+            <article class="card-hover group overflow-hidden">
+                {% if promotion.image %}
+                <a href="{{ promotion.establishment.get_absolute_url }}#promocao-{{ promotion.slug }}" class="block aspect-video overflow-hidden">
+                    <img src="{{ promotion.image.url }}" alt="{{ promotion.name }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                </a>
+                {% else %}
+                <a href="{{ promotion.establishment.get_absolute_url }}#promocao-{{ promotion.slug }}" class="block aspect-video bg-gradient-to-br from-primary-100 to-secondary-100 flex items-center justify-center">
+                    <svg class="w-16 h-16 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </a>
+                {% endif %}
+                <div class="p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="badge badge-warning">{{ promotion.get_promo_type_display }}</span>
+                        {% if promotion.valid_until %}
+                        <span class="text-xs text-gray-500">Até {{ promotion.valid_until|date:"d/m/Y" }}</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="font-semibold text-gray-900 line-clamp-1">{{ promotion.name }}</h3>
+                    <p class="text-sm text-gray-500 line-clamp-2">{{ promotion.short_description|default:promotion.description|truncatewords:20 }}</p>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+                        <span class="text-sm font-medium text-primary-600">{{ promotion.establishment.display_name }}</span>
+                        <a href="{{ promotion.establishment.get_absolute_url }}#promocao-{{ promotion.slug }}" class="text-sm text-primary-600 hover:text-primary-700 font-medium">Ver detalhes</a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif -->
+
+<!-- Categories Navigation -->
+<section class="section-py">
+    <div class="container-custom">
+        <div class="text-center mb-10">
+            <h2 class="font-display font-bold text-2xl lg:text-3xl text-gray-900">Explore por categoria</h2>
+            <p class="text-gray-500 mt-1">Encontre exatamente o que você procura</p>
+        </div>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            {% for category in establishment_categories %}
+            <a href="{% url 'public:category_detail' slug=category.slug %}" class="category-card group">
+                <div class="category-card-image" style="background-color: {{ category.color }}20;">
+                    {% if category.icon %}
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-4xl opacity-50 group-hover:opacity-100 transition-opacity" style="color: {{ category.color }};">{{ category.icon }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="category-card-overlay"></div>
+                <div class="category-card-content">
+                    <h3 class="category-card-name">{{ category.name }}</h3>
+                </div>
+            </a>
+            {% empty %}
+            <div class="col-span-full text-center py-12">
+                <p class="text-gray-500">Nenhuma categoria disponível no momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section-py bg-primary-600 text-white">
+    <div class="container-custom text-center">
+        <h2 class="font-display font-bold text-3xl lg:text-4xl mb-4">Tem um estabelecimento?</h2>
+        <p class="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
+            Divulgue seu negócio para milhares de clientes na região. 
+            Cardápio digital, pedidos pelo WhatsApp e muito mais.
+        </p>
+        <a href="{% url 'account_signup' %}?role=merchant" class="btn btn-secondary btn-lg px-10 py-4">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+            Quero divulgar meu estabelecimento
+        </a>
+    </div>
+</section>
+
+{% endblock %}

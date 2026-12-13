@@ -1,0 +1,17 @@
+Aviso de Renovação - Aberto Agora
+
+Olá {{ establishment_name }},
+
+Sua assinatura do plano {{ plan_name }} será renovada automaticamente em {{ days }} dia(s).
+
+Detalhes:
+- Plano: {{ plan_name }}
+- Período: {{ billing_period }}
+- Data da renovação: {{ renewal_date }}
+- Valor: R$ {{ amount }}
+
+A cobrança será feita automaticamente no Mercado Pago.
+Para cancelar, acesse seu painel antes da data de renovação.
+
+Atenciosamente,
+Equipe Aberto Agora

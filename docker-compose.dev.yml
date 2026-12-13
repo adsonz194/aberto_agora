@@ -1,0 +1,164 @@
+version: '3.8'
+
+services:
+  # ==============================================================================
+  # POSTGRESQL DATABASE (DEV)
+  # ==============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: aberto-agora-postgres-dev
+    environment:
+      POSTGRES_DB: aberto_agora_dev
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: dev
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d aberto_agora_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  # ==============================================================================
+  # REDIS (DEV)
+  # ==============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: aberto-agora-redis-dev
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_dev_data:/data
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  # ==============================================================================
+  # DJANGO APPLICATION (DEV)
+  # ==============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: aberto-agora-app-dev
+    environment:
+      - DJANGO_ENV=development
+      - DATABASE_URL=postgresql://dev:dev@postgres:5432/aberto_agora_dev
+      - REDIS_URL=redis://redis:6379/0
+      - DJANGO_SECRET_KEY=dev-secret-key-change-in-production-min-50-chars
+      - DJANGO_DEBUG=True
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      - EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+      - FRONTEND_URL=http://localhost:8000
+      - ADMIN_SUBDOMAIN=gestao
+      - MERCHANT_SUBDOMAIN=painel
+      - ENABLE_FREE_TRIAL=True
+      - FREE_TRIAL_DAYS=7
+      - ENABLE_PAYMENT_INTEGRATION=False
+      - ENABLE_WHATSAPP_API=False
+      - ENABLE_ANALYTICS=True
+    volumes:
+      - ./:/app
+      - staticfiles_dev:/app/staticfiles
+      - mediafiles_dev:/app/media
+      - logs_dev:/app/logs
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: python manage.py runserver 0.0.0.0:8000
+    networks:
+      - backend
+      - frontend
+
+  # ==============================================================================
+  # CELERY WORKER (DEV)
+  # ==============================================================================
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: aberto-agora-celery-worker-dev
+    command: celery -A config worker -l INFO --concurrency=2
+    environment:
+      - DJANGO_ENV=development
+      - DATABASE_URL=postgresql://dev:dev@postgres:5432/aberto_agora_dev
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./:/app
+      - mediafiles_dev:/app/media
+      - logs_dev:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+
+  # ==============================================================================
+  # CELERY BEAT (DEV)
+  # ==============================================================================
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: aberto-agora-celery-beat-dev
+    command: celery -A config beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    environment:
+      - DJANGO_ENV=development
+      - DATABASE_URL=postgresql://dev:dev@postgres:5432/aberto_agora_dev
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./:/app
+      - logs_dev:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+
+  # ==============================================================================
+  # MAILHOG (EMAIL TESTING)
+  # ==============================================================================
+  mailhog:
+    image: mailhog/mailhog
+    container_name: aberto-agora-mailhog-dev
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - frontend
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  staticfiles_dev:
+  mediafiles_dev:
+  logs_dev:
+
+networks:
+  backend:
+    driver: bridge
+  frontend:
+    driver: bridge

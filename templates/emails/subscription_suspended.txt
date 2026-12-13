@@ -1,0 +1,14 @@
+Assinatura suspensa - Aberto Agora
+
+Olá {{ establishment_name }},
+
+Após {{ failed_attempts }} tentativas de cobrança sem sucesso, sua assinatura foi suspensa.
+
+Sua loja não está mais visível no marketplace.
+Pedidos via WhatsApp foram desativados.
+
+Para reativar, acesse seu painel e regularize o pagamento.
+Estamos aqui para ajudar se precisar de suporte.
+
+Atenciosamente,
+Equipe Aberto Agora

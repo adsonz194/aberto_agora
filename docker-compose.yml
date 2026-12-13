@@ -1,0 +1,210 @@
+version: '3.8'
+
+services:
+  # ==============================================================================
+  # POSTGRESQL DATABASE
+  # ==============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: aberto-agora-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-aberto_agora}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=pt_BR.UTF-8 --lc-ctype=pt_BR.UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-aberto_agora}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - backend
+
+  # ==============================================================================
+  # REDIS CACHE & SESSIONS
+  # ==============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: aberto-agora-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - backend
+
+  # ==============================================================================
+  # DJANGO APPLICATION
+  # ==============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${DOCKER_TARGET:-development}
+    container_name: aberto-agora-app
+    environment:
+      - DJANGO_ENV=${DJANGO_ENV:-development}
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aberto_agora}
+      - REDIS_URL=redis://redis:6379/0
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-True}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0}
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      - EMAIL_HOST=${EMAIL_HOST}
+      - EMAIL_PORT=${EMAIL_PORT}
+      - EMAIL_USE_TLS=${EMAIL_USE_TLS}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
+      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - ADMIN_SUBDOMAIN=${ADMIN_SUBDOMAIN}
+      - MERCHANT_SUBDOMAIN=${MERCHANT_SUBDOMAIN}
+      - SENTRY_DSN=${SENTRY_DSN}
+      - ENABLE_FREE_TRIAL=${ENABLE_FREE_TRIAL}
+      - FREE_TRIAL_DAYS=${FREE_TRIAL_DAYS}
+      - ENABLE_PAYMENT_INTEGRATION=${ENABLE_PAYMENT_INTEGRATION}
+      - ENABLE_WHATSAPP_API=${ENABLE_WHATSAPP_API}
+      - ENABLE_ANALYTICS=${ENABLE_ANALYTICS}
+    volumes:
+      - ./:/app
+      - staticfiles:/app/staticfiles
+      - mediafiles:/app/media
+      - logs:/app/logs
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - backend
+      - frontend
+
+  # ==============================================================================
+  # CELERY WORKER
+  # ==============================================================================
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${DOCKER_TARGET:-development}
+    container_name: aberto-agora-celery-worker
+    command: celery -A config worker -l INFO --concurrency=4 --max-tasks-per-child=1000
+    environment:
+      - DJANGO_ENV=${DJANGO_ENV:-development}
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aberto_agora}
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=django-db
+    volumes:
+      - ./:/app
+      - mediafiles:/app/media
+      - logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - backend
+
+  # ==============================================================================
+  # CELERY BEAT (SCHEDULER)
+  # ==============================================================================
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ${DOCKER_TARGET:-development}
+    container_name: aberto-agora-celery-beat
+    command: celery -A config beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    environment:
+      - DJANGO_ENV=${DJANGO_ENV:-development}
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-aberto_agora}
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./:/app
+      - logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - backend
+
+  # ==============================================================================
+  # NGINX REVERSE PROXY
+  # ==============================================================================
+  nginx:
+    image: nginx:alpine
+    container_name: aberto-agora-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./staticfiles:/app/staticfiles:ro
+      - ./mediafiles:/app/media:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+    networks:
+      - frontend
+
+  # ==============================================================================
+  # CERTBOT (SSL)
+  # ==============================================================================
+  certbot:
+    image: certbot/certbot
+    container_name: aberto-agora-certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    command: certonly --webroot --webroot-path=/var/www/certbot --force-renewal --email ${ADMIN_EMAIL} --agree-tos --no-eff-email -d ${FRONTEND_URL#https://}
+    depends_on:
+      - nginx
+    networks:
+      - frontend
+
+volumes:
+  postgres_data:
+  redis_data:
+  staticfiles:
+  mediafiles:
+  logs:
+
+networks:
+  backend:
+    driver: bridge
+  frontend:
+    driver: bridge

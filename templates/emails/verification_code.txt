@@ -1,0 +1,14 @@
+Código de Verificação - Aberto Agora
+
+Olá {{ user_name }},
+
+Seu código de verificação para a loja "Aberto Agora" é:
+
+{{ code }}
+
+Este código expira em {{ expires_minutes }} minutos.
+
+Se não foi você, ignore este email.
+
+Atenciosamente,
+Equipe Aberto Agora

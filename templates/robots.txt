@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Disallow admin areas
+Disallow: /{{ ADMIN_SUBDOMAIN }}/
+Disallow: /{{ MERCHANT_SUBDOMAIN }}/
+Disallow: /django-admin/
+Disallow: /accounts/
+Disallow: /api/
+Disallow: /webhooks/
+Disallow: /painel/
+Disallow: /admin/
+
+# Sitemap
+Sitemap: {{ FRONTEND_URL }}/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 10

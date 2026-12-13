@@ -1,0 +1,202 @@
+# render.yaml - Infrastructure as Code para Render
+# Deploy: conecte repositório GitHub/GitLab no Render Dashboard
+# As variáveis sensíveis DEVEM ser configuradas no Dashboard (não aqui)
+
+services:
+  # ============================================================================
+  # WEB SERVICE - Django API
+  # ============================================================================
+  - type: web
+    name: aberto-agora-api
+    runtime: python
+    region: oregon  # ou sao-paulo se disponível
+    plan: starter   # free tier para começar
+    autoDeploy: true
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+      python manage.py migrate --noinput
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 4 --threads 2 --timeout 120 --access-logfile - --error-logfile -
+    healthCheckPath: /health/
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com,api.abertoagora.com.br"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com,https://api.abertoagora.com.br"
+      - key: FRONTEND_URL
+        value: "https://abertoagora.vercel.app"
+      - key: ENABLE_PAYMENT_INTEGRATION
+        value: "True"
+      - key: ENABLE_WHATSAPP_API
+        value: "False"
+      - key: ENABLE_ANALYTICS
+        value: "True"
+      # As abaixo DEVEM ser configuradas no Dashboard (Generate Value / Secret)
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      - key: MERCADOPAGO_CLIENT_ID
+        sync: false
+      - key: MERCADOPAGO_CLIENT_SECRET
+        sync: false
+      - key: MERCADOPAGO_WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: ENABLE_FREE_TRIAL
+        value: "True"
+      - key: FREE_TRIAL_DAYS
+        value: "7"
+
+  # ============================================================================
+  # BACKGROUND WORKER - Celery (Tarefas assíncronas)
+  # ============================================================================
+  - type: worker
+    name: aberto-agora-celery
+    runtime: python
+    region: oregon
+    plan: starter
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A config worker -l INFO --concurrency=4 --max-tasks-per-child=1000 -Q default,analytics,payments
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.DJANGO_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aberto-agora-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: aberto-agora-redis
+          property: connectionString
+      - key: GMAIL_USER
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.GMAIL_USER
+      - key: GMAIL_APP_PASSWORD
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.GMAIL_APP_PASSWORD
+      - key: MERCADOPAGO_CLIENT_ID
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.MERCADOPAGO_CLIENT_ID
+      - key: MERCADOPAGO_CLIENT_SECRET
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.MERCADOPAGO_CLIENT_SECRET
+      - key: MERCADOPAGO_WEBHOOK_SECRET
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.MERCADOPAGO_WEBHOOK_SECRET
+      - key: ADMIN_EMAIL
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.ADMIN_EMAIL
+      - key: ADMIN_PASSWORD_HASH
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.ADMIN_PASSWORD_HASH
+      - key: CLOUDINARY_CLOUD_NAME
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.CLOUDINARY_CLOUD_NAME
+      - key: CLOUDINARY_API_KEY
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.CLOUDINARY_API_KEY
+      - key: CLOUDINARY_API_SECRET
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.CLOUDINARY_API_SECRET
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.FRONTEND_URL
+      - key: ENABLE_PAYMENT_INTEGRATION
+        value: "True"
+
+  # ============================================================================
+  # CRON JOB - Celery Beat (Agendador)
+  # ============================================================================
+  - type: cronJob
+    name: aberto-agora-beat
+    runtime: python
+    region: oregon
+    plan: starter
+    schedule: "* * * * *"  # a cada minuto
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A config beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: aberto-agora-api
+          property: envVars.DJANGO_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aberto-agora-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: aberto-agora-redis
+          property: connectionString
+
+  # ============================================================================
+  # DATABASE - PostgreSQL Managed
+  # ============================================================================
+databases:
+  - name: aberto-agora-db
+    databaseName: aberto_agora
+    user: aberto_agora_user
+    plan: starter
+    region: oregon
+    postgresMajorVersion: 16
+    ipAllowList: []  # Render gerencia automaticamente
+
+# ============================================================================
+# REDIS - Managed
+# ============================================================================
+services:
+  - type: redis
+    name: aberto-agora-redis
+    plan: starter
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []

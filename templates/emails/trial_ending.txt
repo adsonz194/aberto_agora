@@ -1,0 +1,14 @@
+Seu teste grátis termina amanhã - Aberto Agora
+
+Olá {{ establishment_name }},
+
+Seu período de teste do plano {{ plan_name }} termina em 24 horas.
+
+Valor mensal: R$ {{ amount }}
+Período: {{ billing_period }}
+
+Para continuar usando o Aberto Agora, a primeira cobrança será feita automaticamente.
+Acesse seu painel para confirmar ou cancelar.
+
+Atenciosamente,
+Equipe Aberto Agora

@@ -1,0 +1,14 @@
+Pagamento falhou - Aberto Agora
+
+Olá {{ establishment_name }},
+
+Não conseguimos processar o pagamento da sua assinatura.
+
+Tentativa {{ attempt }} de {{ max_attempts }}
+Você tem {{ grace_days }} dias para regularizar antes da suspensão.
+
+Verifique seu método de pagamento no Mercado Pago e tente novamente.
+Acesse seu painel para mais detalhes.
+
+Atenciosamente,
+Equipe Aberto Agora

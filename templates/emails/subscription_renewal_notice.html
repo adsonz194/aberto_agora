@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviso de Renovação</title>
+</head>
+<body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#fdfaf0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;padding:40px 20px;">
+        <tr>
+            <td style="background:#ffffff;border-radius:16px;padding:40px;border:1px solid #f0ebe0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:32px;">
+                    <tr>
+                        <td align="center">
+                            <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="14" stroke="#8B0000" stroke-width="2"/>
+                                <path d="M16 8V24M8 16H24" stroke="#8B0000" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="16" cy="16" r="6" fill="#8B0000"/>
+                            </svg>
+                        </td>
+                    </tr>
+                </table>
+                
+                <h1 style="margin:0 0 16px;font-size:28px;font-weight:700;color:#1f1f1f;text-align:center;">
+                    Sua assinatura renova em {{ days }} dia(s)
+                </h1>
+                
+                <p style="margin:0 0 24px;font-size:16px;color:#4a4a4a;line-height:1.6;text-align:center;">
+                    Olá <strong>{{ establishment_name }}</strong>,<br><br>
+                    Sua assinatura do plano <strong>{{ plan_name }}</strong> será renovada automaticamente.
+                </p>
+                
+                <div style="background:#fdf2f2;border:2px solid #f8c9c9;border-radius:12px;padding:24px;margin:32px 0;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <td style="padding:8px 0;color:#6b6b6b;">Plano:</td>
+                            <td style="padding:8px 0;text-align:right;font-weight:600;color:#1f1f1f;">{{ plan_name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px 0;color:#6b6b6b;">Período:</td>
+                            <td style="padding:8px 0;text-align:right;font-weight:600;color:#1f1f1f;">{{ billing_period }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px 0;color:#6b6b6b;">Data da renovação:</td>
+                            <td style="padding:8px 0;text-align:right;font-weight:600;color:#1f1f1f;">{{ renewal_date }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:8px 0;color:#6b6b6b;">Valor:</td>
+                            <td style="padding:8px 0;text-align:right;font-weight:700;color:#8B0000;font-size:18px;">R$ {{ amount }}</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <p style="margin:24px 0 0;font-size:14px;color:#6b6b6b;text-align:center;">
+                    A cobrança será feita automaticamente no Mercado Pago.<br>
+                    Para cancelar, acesse seu painel antes da data de renovação.
+                </p>
+                
+                <hr style="border:none;border-top:1px solid #f0ebe0;margin:32px 0;">
+                
+                <p style="margin:0;font-size:13px;color:#999;text-align:center;">
+                    Aberto Agora &mdash; Marketplace Regional
+                </p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Bem-vindo ao Aberto Agora!
+
+Olá {{ user_name }},
+
+Sua conta foi verificada com sucesso! Agora você pode acessar seu painel como {{ role }}.
+
+Acesse: {{ dashboard_url }}
+
+Atenciosamente,
+Equipe Aberto Agora

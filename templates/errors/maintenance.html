@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}Manutenção - {{ SITE_NAME }}{% endblock %}
+
+{% block body_class %}bg-background-100{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4">
+    <div class="text-center max-w-md">
+        <div class="mb-8 relative">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-32 h-32 border-4 border-primary-200 rounded-full animate-pulse"></div>
+                <div class="w-24 h-24 border-4 border-primary-300 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
+                <div class="w-16 h-16 border-4 border-primary-400 rounded-full animate-pulse" style="animation-delay: 1s;"></div>
+            </div>
+            <svg class="w-24 h-24 mx-auto text-primary-500 relative" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </div>
+        
+        <h1 class="font-display font-bold text-4xl text-gray-900 mb-4">Estamos em manutenção</h1>
+        
+        <p class="text-gray-600 mb-6 text-lg">
+            Voltamos em breve! Estamos fazendo melhorias para te atender melhor.
+        </p>
+        
+        {% if maintenance_message %}
+        <div class="bg-primary-50 border border-primary-200 rounded-xl p-6 mb-8 text-left">
+            <h3 class="font-semibold text-primary-900 mb-2">Informação:</h3>
+            <p class="text-primary-800">{{ maintenance_message }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="space-y-4">
+            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                <h3 class="font-semibold text-gray-900 mb-4">Enquanto isso, você pode:</h3>
+                <ul class="space-y-2 text-sm text-gray-600 text-left">
+                    <li class="flex items-center gap-2"><svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Seguir nossas redes sociais para atualizações</li>
+                    <li class="flex items-center gap-2"><svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Entrar em contato pelo WhatsApp se precisar de algo urgente</li>
+                    <li class="flex items-center gap-2"><svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Tentar acessar novamente em alguns minutos</li>
+                </ul>
+            </div>
+            
+            <a href="https://wa.me/55{{ support_whatsapp|default:'' }}" target="_blank" rel="noopener" class="whatsapp-btn btn-lg w-full">
+                <svg class="whatsapp-btn-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.247-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.625.712.227 1.36.194 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.407c-.166-.033-2.597-1.063-2.73-1.106-.386-.123-.856-.416-1.099-.716-.242-.298-.325-.52-.398-.669-.074-.166-.124-.357-.048-.507.074-.15.273-.312.52-.462.719-.447 1.182-.847 1.625-1.21.443-.363.769-.546 1.094-.652.326-.106.823-.085 1.094.05.272.133.718.573 1.019 1.351.301.778.501 1.367.635 1.747.133.38.208.807.173 1.019-.034.213-.198.427-.463.59-.263.164-.717.312-1.21.427-.297.074-1.053.213-1.292.254-.446.058-1.491.034-1.923-.198z"/></svg>
+                Falar no WhatsApp
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh a cada 30 segundos para verificar se a manutenção acabou
+    setTimeout(() => {
+        window.location.reload();
+    }, 30000);
+</script>
+{% endblock %}

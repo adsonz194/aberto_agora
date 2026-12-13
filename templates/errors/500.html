@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}Erro Interno - {{ SITE_NAME }}{% endblock %}
+
+{% block body_class %}bg-background-100{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4">
+    <div class="text-center max-w-md">
+        <div class="mb-8">
+            <svg class="w-24 h-24 mx-auto text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+            </svg>
+        </div>
+        
+        <h1 class="font-display font-bold text-4xl text-gray-900 mb-4">Erro interno do servidor</h1>
+        
+        <p class="text-gray-600 mb-8 text-lg">
+            Ocorreu um erro inesperado. Nossa equipe já foi notificada e está trabalhando para resolver.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="window.location.reload()" class="btn-primary btn-lg">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Tentar novamente
+            </button>
+            <a href="{% url 'public:home' %}" class="btn-outline btn-lg">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Voltar ao início
+            </a>
+        </div>
+        
+        <div class="mt-12 p-6 bg-white rounded-xl border border-gray-200">
+            <p class="text-sm text-gray-500">
+                Se o problema persistir, entre em contato conosco:
+                <a href="mailto:{{ ADMIN_EMAIL }}" class="text-primary-600 hover:underline ml-1">{{ ADMIN_EMAIL }}</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
